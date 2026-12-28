@@ -21,4 +21,4 @@ for(const l of 'abcde')for(const r of fs.readFileSync(`aberturas/${l}.tsv`,'utf8
 fs.writeFileSync('livro.json',JSON.stringify(out));
 const P={};for(const f of fs.readdirSync("pecas").filter(f=>f.endsWith('.svg')))P[f.slice(0,2)]='data:image/svg+xml;base64,'+fs.readFileSync("pecas/"+f).toString('base64');
 fs.writeFileSync('pecas.json',JSON.stringify(P));
-const v=Object.values(out);console.log(n,fs.statSync('livro.json').size);for(let i=0;i<v.length;i+=95)console.log(v[i]);
+console.log(n,'aberturas traduzidas');

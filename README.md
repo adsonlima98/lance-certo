@@ -13,6 +13,10 @@ O resultado é um único arquivo, `Lance Certo.html`. Abra com dois cliques no C
 
 No Windows, dois cliques em `gerar-app.bat` fazem as duas etapas. A primeira vez baixa as dependências (cerca de 200 MB em `node_modules`, que pode ser apagada depois).
 
+## Publicar na Vercel
+
+Importe o repositório e publique. O `vercel.json` já define o build e a pasta `public`.
+
 ## Testar
 
 Com o app gerado e o Chrome instalado: `node testes/partida-nova.mjs` (ou outro arquivo de `testes/`).
