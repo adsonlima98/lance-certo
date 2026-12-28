@@ -1,0 +1,21 @@
+{
+  "name": "lance-certo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "dados": "node dados.mjs",
+    "montar": "node montar.mjs",
+    "build": "node dados.mjs && node montar.mjs"
+  },
+  "dependencies": {
+    "chess.js": "1.4.0",
+    "stockfish": "19.0.2",
+    "@fontsource-variable/archivo": "6.0.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1"
+  }
+}

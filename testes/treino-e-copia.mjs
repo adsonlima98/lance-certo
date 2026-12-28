@@ -1,0 +1,11 @@
+import {chromium} from 'playwright-core';import fs from 'fs';
+const b=await chromium.launch({channel:'chrome'});const p=await b.newPage({viewport:{width:1366,height:768}});p.on('pageerror',e=>console.log('ERRO',e.message));
+await p.goto(new URL('../Lance%20Certo.html',import.meta.url).href+'#partidas');await p.click('#pgn');await p.fill('[name=t]','[Event "a"]\n[White "Eu"]\n[Black "Ele"]\n[Date "2026.12.01"]\n[Result "0-1"]\n\n1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5 6. Qh5 g6 7. Qf3 Qxg5 8. O-O Nd4 9. Qxd5 Nxc2 0-1');await p.click('#imp .prim');await p.waitForSelector('#pe',{timeout:60000});
+const cl=async s=>{const r=await(await p.$('#tb')).boundingBox();await p.mouse.click(r.x+('abcdefgh'.indexOf(s[0])+.5)*r.width/8,r.y+(8-s[1]+.5)*r.height/8)};
+await p.click('#pe');await p.click('#tn');await cl('a2');await cl('a3');await p.waitForFunction(()=>/Ainda|serve|É o melhor/.test(document.querySelector('.ver').innerText));console.log(await p.innerText('.ver'));await p.waitForTimeout(1100);
+{const r=await(await p.$('#tb')).boundingBox(),q=r.width/8;await p.mouse.move(r.x+6.5*q,r.y+3.5*q);await p.mouse.down();await p.mouse.move(r.x+6*q,r.y+2*q,{steps:4});await p.mouse.move(r.x+5.5*q,r.y+1.5*q,{steps:4});await p.mouse.up()}
+await p.waitForFunction(()=>/serve|É o melhor/.test(document.querySelector('.ver').innerText));console.log(await p.innerText('.ver'));
+await p.click('a[href="#treino"]');await p.waitForSelector('#resp');for(let i=0;i<9&&await p.$('#resp');i++){await p.click('#resp');await p.waitForTimeout(200);console.log(await p.innerText('.ver'));await p.click('#seg');await p.waitForTimeout(200)}console.log(await p.innerText('#vista'));
+await p.click('a[href="#ajustes"]');const [d]=await Promise.all([p.waitForEvent('download'),p.click('#exp')]);await d.saveAs('c.json');await p.click('#apg');await p.click('#apg');await p.waitForSelector('#ex');await p.click('a[href="#ajustes"]');await p.setInputFiles('#rest','c.json');await p.waitForTimeout(500);console.log(await p.innerText('#aviso'));
+await p.setViewportSize({width:390,height:844});for(const h of ['inicio','partidas','treino','aberturas','aula/siciliana','ajustes']){await p.evaluate(h=>location.hash=h,h);await p.waitForTimeout(250);console.log(h,await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth))}
+await b.close();
