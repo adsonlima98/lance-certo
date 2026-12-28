@@ -1,5 +1,6 @@
 // Aulas de abertura: textos originais. "chave" identifica a abertura nas partidas do jogador.
-export const AULAS=[
+import {Chess} from 'chess.js';import {NOVAS,VARIACOES} from './repertorio.js';
+const BASE=[
 {id:'italiana',nome:'Abertura Italiana',cor:'w',tipo:'abertura',chave:'e4 e5 Nf3 Nc6 Bc4',lances:'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3 d6 O-O O-O',
 ideia:['O bispo em c4 mira f7, a casa mais frágil das pretas no começo do jogo.','Com c3 e d3 você segura o centro e prepara d4 para quando estiver pronto.','É um ótimo primeiro repertório: as peças vão para casas naturais e o rei roca cedo.'],
 hist:'Está entre as aberturas mais antigas registradas. Foi analisada por mestres italianos como Gioachino Greco no século XVII e voltou com força à elite nos anos 2010, na versão lenta com d3.',
@@ -85,3 +86,18 @@ ideia:['Você entrega e5 e parte para recuperá-lo com atividade.','O bispo em c
 hist:'Ganhou nome com mestres húngaros por volta de 1916 a 1918.',
 dicas:['Controle e4.','Golpe direto no centro.','Ataque o peão avançado.','Mire f2 e ganhe tempo.','Mais uma peça para recuperar e5.']},
 ];
+export const AULAS=[...BASE,...NOVAS];
+export const idsLinhas=a=>[a.id,...(VARIACOES[a.id]||[]).map(v=>a.id+'#'+v[0])];
+export const chaveFen=f=>f.split(' ').slice(0,2).join(' ');
+// Linhas de uma aula: a principal e as variações. As dicas ficam presas à posição, então os trechos iguais não se repetem.
+// "falhas" lista erros de conteúdo e só interessa ao build.
+export function linhas(a){if(a._l)return a._l;const dicas=new Map(),falhas=[];const feitas=new Set();
+  const l=[['Linha principal',a.lances,a.dicas],...(VARIACOES[a.id]||[]).map(([n,s,d])=>[n,s,d.split('|')])].map(([nome,lances,ds],i)=>{
+    const c=new Chess(),pos=[{fen:c.fen()}];let k=0,desvio=0;
+    for(const s of lances.split(' ')){const antes=chaveFen(c.fen());let m;try{m=c.move(s)}catch{falhas.push(`${a.id}/${nome}: lance ilegal ${s}`);break}
+      if(m.san!==s)falhas.push(`${a.id}/${nome}: ${s} deveria ser ${m.san}`);const meu=m.color===a.cor;let d=null;
+      if(meu){const x=dicas.get(antes);if(x){d=x.d;if(x.san!==m.san)falhas.push(`${a.id}/${nome}: ${m.san} contradiz ${x.san}`)}else{d=ds[k++];dicas.set(antes,{san:m.san,d})}}
+      pos.push({fen:c.fen(),m,meu,d});const f=chaveFen(c.fen());if(i&&!desvio&&!feitas.has(f))desvio=pos.length-1}
+    if(k!==ds.length)falhas.push(`${a.id}/${nome}: ${k} dicas esperadas, ${ds.length} escritas`);if(i&&!desvio)falhas.push(`${a.id}/${nome}: igual a outra linha`);
+    pos.forEach(p=>feitas.add(chaveFen(p.fen)));return {id:i?a.id+'#'+nome:a.id,nome,lances,pos,desvio}});
+  Object.defineProperty(a,'_l',{value:Object.assign(l,{falhas}),configurable:true});return a._l}

@@ -30,7 +30,9 @@ Com o app gerado e o Chrome instalado: `node testes/partida-nova.mjs` (ou outro 
 | `analise.js` | Classificação dos lances e explicações em português |
 | `tabuleiro.js` | Tabuleiro: arrastar, clicar, setas, selos e promoção |
 | `dadosJogos.js` | Chess.com, Lichess, PGN e IndexedDB |
-| `aulas.js` | Textos das 21 aulas de abertura |
+| `aulas.js` | Aulas de abertura e montagem das linhas |
+| `repertorio.js` | Mais aulas e as variações de todas elas |
+| `estatisticas.mjs` | Gera `aberturas/respostas.json`: o que jogadores de 800 a 1600 respondem em cada posição |
 | `dados.mjs` | Gera `livro.json` (nomes das aberturas em português) e `pecas.json` |
 | `montar.mjs` | Junta tudo em um HTML |
 | `testes/` | Testes no Chrome com Playwright |
@@ -43,6 +45,7 @@ GPL v3 ou posterior, exigida pelo Stockfish.
 - chess.js, (c) Jeff Hlywa (BSD 2-Clause)
 - Peças de Colin M.L. Burnett (GPL v2 ou posterior)
 - Nomes de aberturas: https://github.com/lichess-org/chess-openings (CC0)
+- Estatística de respostas: https://database.lichess.org (CC0)
 - Fonte Archivo (SIL OFL 1.1)
 
 Projeto independente, sem vínculo com Chess.com ou Lichess.
