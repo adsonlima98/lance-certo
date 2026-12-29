@@ -11,14 +11,20 @@ const pegar=async(u,op,site)=>{let r;try{r=await fetch(u,op)}catch{throw new Fal
   if(r.status===404)throw Object.assign(new Falha(`Não encontrei esse usuário no ${site}. Confira se digitou o apelido certo.`),{status:404});if(r.status===429)throw new Falha(`O ${site} pediu para esperar. Tente de novo em um minuto.`);if(!r.ok)throw new Falha(`O ${site} respondeu com erro ${r.status}. Tente mais tarde.`);return r};
 export function lerPgn(t){const c=new Chess();c.loadPgn(t);const h=c.getHeaders();return {h,sans:c.history(),fen0:h.FEN||undefined}}
 const pausa=()=>new Promise(r=>setTimeout(r));
-export const INFO={}; // hora da "foto" das partidas que o Chess.com entregou
-const converter=async(games,nome,n,out,vistos)=>{for(const g of games){if(out.length>=n)break;const id='c'+g.url.split('/').slice(-2).join('-');if(g.rules!=='chess'||!g.pgn||vistos.has(id))continue;try{const {h,sans,fen0}=lerPgn(g.pgn);if(sans.length<4)continue;
-  const cor=g.white.username.toLowerCase()===nome?'w':'b';out.push({id,site:'Chess.com',url:g.url,b:g.white.username,p:g.black.username,rb:g.white.rating,rp:g.black.rating,cor,res:h.Result,data:g.end_time*1000,ritmo:ritmo(g.time_control),sans,fen0});if(out.length%8===0)await pausa()}catch(e){console.warn('partida ignorada',e)}}};
+export const INFO={of:{}}; // of: precisão oficial das partidas que já passaram pela Revisão do Chess.com
+const idCc=g=>'c'+g.url.split('/').slice(-2).join('-');
+// // hora da "foto" das partidas que o Chess.com entregou
+const converter=async(games,nome,n,out,vistos)=>{for(const g of games){if(out.length>=n)break;const id=idCc(g);if(g.rules!=='chess'||!g.pgn||vistos.has(id))continue;try{const {h,sans,fen0}=lerPgn(g.pgn);if(sans.length<4)continue;
+  const cor=g.white.username.toLowerCase()===nome?'w':'b';out.push({id,site:'Chess.com',url:g.url,b:g.white.username,p:g.black.username,rb:g.white.rating,rp:g.black.rating,cor,res:h.Result,data:g.end_time*1000,ritmo:ritmo(g.time_control),sans,fen0,of:INFO.of[id]});if(out.length%8===0)await pausa()}catch(e){console.warn('partida ignorada',e)}}};
 const mes=t=>new Date(t).toISOString().slice(0,7).replace('-','/');
-const lerMes=async(url,ok404)=>{let r;try{r=await pegar(url,{cache:'no-store'},'Chess.com')}catch(e){if(ok404&&e.status===404)return [];throw e}const lm=Date.parse((r.headers.get('last-modified')||'').replace('GMT+0000','GMT').replace(/^\w+, (\d+)-(\w+)-(\d+)/,'$1 $2 $3'));if(lm)INFO.foto=Math.max(INFO.foto||0,lm);return ((await r.json()).games||[]).sort((a,b)=>b.end_time-a.end_time)};
+const lerMes=async(url,ok404)=>{let r;try{r=await pegar(url,{cache:'no-store'},'Chess.com')}catch(e){if(ok404&&e.status===404)return [];throw e}const lm=Date.parse((r.headers.get('last-modified')||'').replace('GMT+0000','GMT').replace(/^\w+, (\d+)-(\w+)-(\d+)/,'$1 $2 $3'));if(lm)INFO.foto=Math.max(INFO.foto||0,lm);const gs=(await r.json()).games||[];for(const g of gs){const a=g.accuracies;if(Number.isFinite(a?.white)&&Number.isFinite(a?.black))INFO.of[idCc(g)]={w:a.white,b:a.black}}return gs.sort((a,b)=>b.end_time-a.end_time)};
 // atualização rápida: baixa só o mês atual (e o da última partida, se for outro) e lê só o que é novo
-export async function chesscomNovas(u,ids,ultima){const nome=u.trim().toLowerCase(),out=[];INFO.foto=0;const ms=[...new Set([mes(Date.now()),mes(Math.max(ultima,Date.now()-35*864e5))])];
-  for(const m of ms)await converter((await lerMes(`https://api.chess.com/pub/player/${encodeURIComponent(nome)}/games/${m}`,true)).filter(g=>g.end_time*1000>=ultima-2*864e5),nome,200,out,ids);return out}
+// semNota: datas das partidas guardadas sem precisão oficial; uma vez por visita, relê os meses delas para pegar as que foram revisadas
+let releu=false;
+export async function chesscomNovas(u,ids,ultima,semNota=[]){const nome=u.trim().toLowerCase(),out=[];INFO.foto=0;const ms=[...new Set([mes(Date.now()),mes(Math.max(ultima,Date.now()-35*864e5))])];
+  for(const m of ms)await converter((await lerMes(`https://api.chess.com/pub/player/${encodeURIComponent(nome)}/games/${m}`,true)).filter(g=>g.end_time*1000>=ultima-2*864e5),nome,200,out,ids);
+  if(!releu){releu=true;const velhos=[...new Set(semNota.map(mes))].filter(m=>!ms.includes(m)).sort().reverse().slice(0,12);for(const m of velhos)try{await lerMes(`https://api.chess.com/pub/player/${encodeURIComponent(nome)}/games/${m}`,true)}catch{releu=false;break}}
+  return out}
 export async function chesscom(u,n){const site='Chess.com',nome=u.trim().toLowerCase();INFO.foto=0;const {archives=[]}=await(await pegar(`https://api.chess.com/pub/player/${encodeURIComponent(nome)}/games/archives`,{},site)).json();
   const atual=`https://api.chess.com/pub/player/${encodeURIComponent(nome)}/games/${mes(Date.now())}`;if(!archives.some(x=>x.endsWith(mes(Date.now()))))archives.push(atual); // a lista de meses demora a incluir o mês novo
   const out=[],vistos=new Set();for(let i=archives.length-1;i>=0&&out.length<n&&i>=archives.length-12;i--)await converter(await lerMes(archives[i],archives[i]===atual),nome,n,out,vistos);
