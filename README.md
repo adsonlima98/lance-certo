@@ -17,6 +17,8 @@ No Windows, dois cliques em `gerar-app.bat` fazem as duas etapas. A primeira vez
 
 Importe o repositório e publique. O `vercel.json` já define o build e a pasta `public`.
 
+O site conta visitas e visitantes por dia com o Vercel Web Analytics (aba Analytics do projeto). O script entra só no `public/index.html`; o `Lance Certo.html` do PC não tem.
+
 ## Testar
 
 Com o app gerado e o Chrome instalado: `node testes/partida-nova.mjs` (ou outro arquivo de `testes/`).
