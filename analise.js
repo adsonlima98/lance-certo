@@ -22,7 +22,10 @@ export const SELO={brilhante:'!!',otimo:'!',melhor:ic('M12 17.3l6.2 3.7-1.6-7L22
 export const ORDEM=['brilhante','otimo','melhor','excelente','bom','livro','imprecisao','erro','chance','capivarada'];
 export const RUINS=new Set(['imprecisao','erro','chance','capivarada']);
 // ganho de material de quem joga capturando na casa s, com as trocas até o fim
-function troca(c,s,n=0){if(n>8)return 0;const caps=c.moves({verbose:true}).filter(m=>m.to===s&&m.captured);if(!caps.length)return 0;const m=caps.sort((a,b)=>(VAL[a.piece]||99)-(VAL[b.piece]||99))[0];c.move(m);const g=VAL[m.captured]-troca(c,s,n+1);c.undo();return Math.max(0,g)}
+// olha só quem ataca a casa, do menos valioso ao mais: gerar todos os lances aqui travava a tela por meio segundo a cada partida
+function troca(c,s,n=0){if(n>8)return 0;const at=c.attackers(s,c.turn()).map(q=>[q,VAL[c.get(q).type]||99]).sort((a,b)=>a[1]-b[1]);
+  for(const [q] of at){let m;try{m=c.move({from:q,to:s,promotion:'n'})}catch{continue}const g=VAL[m.captured]-troca(c,s,n+1);c.undo();return Math.max(0,g)} // o catch pula peça cravada
+  return 0}
 function emRisco(fen,cor){const c=new Chess(fen);if(c.turn()===cor)return {};const o={};for(const l of c.board())for(const q of l)if(q&&q.color===cor&&'nbrq'.includes(q.type)){const g=troca(c,q.square);if(g>=2)o[q.square]={g,t:q.type,s:q.square}}return o}
 // sacrifício: a peça jogada (ou outra que o lance deixou exposta) pode ser tomada com lucro real para o adversário
 function sacrificio(fen,m,depois){if(m.promotion)return null;const d=emRisco(m.after,m.color),ganho=m.captured?VAL[m.captured]:0;const passa=fen.split(' ');passa[1]=m.color==='w'?'b':'w';passa[3]='-';let antes={};try{antes=emRisco(passa.join(' '),m.color)}catch{}
